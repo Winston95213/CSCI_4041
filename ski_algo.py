@@ -11,14 +11,11 @@ class User:
 
 # Ski trail or lift
 class Edge:
-    def __init__(self, destination, time, difficulty,
-                 wait_time=0, is_open=True):
+    def __init__(self, destination, time, difficulty,):
 
         self.destination = destination
         self.time = time
         self.difficulty = difficulty
-        self.wait_time = wait_time
-        self.is_open = is_open
 
 
 # Ski resort map
@@ -58,11 +55,11 @@ class SkiResort:
 
             "G": [
                 Edge("H", 5, 1),
-                Edge("A", 6, 0, 10)
+                Edge("A", 6, 0)
             ],
 
             "H": [
-                Edge("A", 5, 0, 4)
+                Edge("A", 5, 0)
             ]
         }
 
@@ -82,26 +79,42 @@ def dijkstra(graph, start, end, user):
 
     distances[start] = 0
 
-    heapq.heappush(queue, (10,"B"))
-
     while queue:
 
         current_time, current_node = heapq.heappop(queue)
-
+        # check for each interation
         print(current_time, current_node)
 
         for edge in graph[current_node]:
+
+            if edge.difficulty > user.skill:  # skills and difficulty restriction
+                continue
 
             neighbor = edge.destination  # find out all the adjacent node that nearby the current node.
 
             new_time = current_time + edge.time  # the time to travel to the next node
 
-            if new_time < distances[neighbor]:  # if the new route is faster than use the new route
+            if new_time < distances[neighbor]:  # if the new route is faster than original, use the new route
                 distances[neighbor] = new_time
                 previous[neighbor] = current_node
 
-                heapq.heappush(queue, (new_time, neighbor))
+                heapq.heappush(queue, (new_time, neighbor))  # update to the queue
 
+    if distances[end] == float("inf"):
+        return [], float("inf")
+
+        # Reconstruct the shortest path
+    path = []
+    current = end
+
+    #  add the node reversely to the path
+    while current is not None:
+        path.append(current)
+        current = previous[current]  # move to the previous node
+
+    path.reverse()
+
+    return path, distances[end]
 
 
 
@@ -110,6 +123,4 @@ def dijkstra(graph, start, end, user):
 resort = SkiResort()
 user = User("Winston", 3)
 
-dijkstra(resort.graph, "A", "H", user)
-
-
+print(dijkstra(resort.graph, "A", "H", user))
