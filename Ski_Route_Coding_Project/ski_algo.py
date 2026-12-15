@@ -116,10 +116,23 @@ def dijkstra(graph, start, end, user):
     return path, distances[end]
 
 
-
-# temp test case
-
 resort = SkiResort()
-user = User("Winston", 3)
 
-print(dijkstra(resort.graph, "A", "H", user))
+user1 = User("Alex", 1)
+user2 = User("Sam", 2)
+user3 = User("Winston", 3)
+
+# Test 1: Beginner
+assert dijkstra(resort.graph, "A", "H", user1)[1] == 16
+
+# Test 2: Intermediate
+assert dijkstra(resort.graph, "A", "H", user2)[1] == 11
+
+# Test 3: Advanced
+assert dijkstra(resort.graph, "A", "H", user3)[1] == 8
+
+# Test 4: Different destination
+assert dijkstra(resort.graph, "A", "D", user3) == (["A", "B", "D"], 7)
+
+
+print("All tests passed!")
