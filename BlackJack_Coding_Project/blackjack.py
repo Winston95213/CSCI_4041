@@ -1,9 +1,9 @@
-"""Automatic Blackjack for a Hit/Stand dynamic programming project.
+"""Interactive and automatic Blackjack for a Hit/Stand dynamic programming project.
 
 Game reference: Al Sweigart, The Big Book of Small Python Projects,
 Project 4, Blackjack. https://inventwithpython.com/bigbookpython/project4.html
-New simulator with replacement, unit rewards, and dealer standing on soft 17.
-All 21s count equally. No betting, doubling, splitting, or insurance.
+Manual mode uses one shuffled deck. Algorithm mode draws with replacement.
+Dealer stands on soft 17. All 21s count equally. No splitting or insurance.
 """
 from random import Random
 import argparse
@@ -71,46 +71,123 @@ def optimal(player, upcard, soft):
 
 
 def decision(player, upcard, soft):
-    # TODO: Replace this baseline with a comparison of hit_ev and stand_ev.
     return "Hit" if player < 17 else "Stand"
 
 
-def play(rng, policy, verbose=False):
-    upcard, hidden, first, second = rng.choices(CARDS, k=4)
-    player, soft = draw(*draw(0, False, first), second)
-    if verbose:
-        print("Dealer shows", upcard, "| Player cards", first, second)
-    while player < 21:
-        action = policy(player, upcard, soft)
+RANKS = "A 2 3 4 5 6 7 8 9 10 J Q K".split()
+DECK = [(value, rank + suit) for suit in "♠♥♦♣"
+        for value, rank in zip(CARDS, RANKS)]
+
+
+def show(cards):
+    return " ".join(f"[{label}]" for value, label in cards)
+
+
+def number(prompt, limit):
+    while True:
+        answer = input(prompt).strip().lower()
+        if answer == "q":
+            raise SystemExit
+        if answer.isdecimal() and 1 <= int(answer) <= limit:
+            return int(answer)
+        print(f"Enter 1 to {limit}, or Q to quit.")
+
+
+def human_move(can_double):
+    choices = {"h": "Hit", "s": "Stand", "q": "Quit"}
+    if can_double:
+        choices["d"] = "Double"
+    while True:
+        key = input(" / ".join(choices.values()) + " > ").strip().lower()
+        if not key:
+            continue
+        if key == "q" or key == "quit":
+            raise SystemExit
+        for letter, action in choices.items():
+            if key in (letter, action.lower()):
+                return action
+
+
+def play(rng, policy, verbose=False, *, bet=1, balance=None):
+    """Use policy=None for keyboard input. Return the net change in points."""
+    manual = policy is None
+    verbose = verbose or manual
+    if manual:
+        deck = DECK.copy()
+        rng.shuffle(deck)
+
+    def take():
+        return deck.pop() if manual else rng.choice(DECK)
+
+    house = [take(), take()]
+    hand = [take(), take()]
+    upcard = house[1][0]
+    player, soft = draw(*draw(0, False, hand[0][0]), hand[1][0])
+    while True:
         if verbose:
-            print(player, "soft" if soft else "hard", "->", action)
+            print("Dealer [?]", house[1][1])
+            print("Player", show(hand), player, "soft" if soft else "hard")
+        if player >= 21:
+            break
+        can_double = manual and len(hand) == 2 and balance is not None and balance >= 2 * bet
+        action = human_move(can_double) if manual else policy(player, upcard, soft)
+        if verbose:
+            print("Action:", action)
         if action == "Stand":
             break
-        if action != "Hit":
-            raise ValueError("Expected Hit or Stand")
-        card = rng.choice(CARDS)
-        player, soft = draw(player, soft, card)
-        if verbose:
-            print("Player draws", card)
+        if action == "Double" and can_double:
+            bet *= 2
+        elif action != "Hit":
+            raise ValueError("Algorithm must return Hit or Stand")
+        hand.append(take())
+        player, soft = draw(player, soft, hand[-1][0])
+        if action == "Double":
+            break
 
-    dealer, soft = draw(*draw(0, False, upcard), hidden)
+    dealer, soft = draw(*draw(0, False, upcard), house[0][0])
     while player <= 21 and dealer < 17:
-        dealer, soft = draw(dealer, soft, rng.choice(CARDS))
-    result = reward(player, dealer)
+        house.append(take())
+        dealer, soft = draw(dealer, soft, house[-1][0])
+    outcome = reward(player, dealer)
     if verbose:
-        print("Player", player, "| Dealer", dealer, "|", {1:"Win", 0:"Tie", -1:"Loss"}[result])
-    return result
+        print("Player", show(hand), player)
+        print("Dealer", show(house), dealer)
+        print({1: "Win", 0: "Tie", -1: "Loss"}[outcome], f"{bet * outcome:+d}")
+    return bet * outcome
+
+
+def simulate(rng, rounds, policy):
+    counts = {-1: 0, 0: 0, 1: 0}
+    for _ in range(rounds):
+        counts[play(rng, policy, rounds == 1)] += 1
+    print("Wins", counts[1], "| Losses", counts[-1], "| Ties", counts[0])
+    print("Mean reward", (counts[1] - counts[-1]) / rounds)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("rounds", type=int, nargs="?")
+    parser.add_argument("--seed", type=int)
+    args = parser.parse_args()
+    rng = Random(args.seed)
+    if args.rounds is not None:
+        if args.rounds < 1:
+            parser.error("Choose at least one round")
+        return simulate(rng, args.rounds, decision)
+
+    balance = 5000
+    while True:
+        mode = number("\n1. Play yourself   2. Run algorithm   Q. Quit\n> ", 2)
+        if mode == 2:
+            rounds = number("Rounds (1 to 1000000) > ", 1000000)
+            simulate(rng, rounds, decision)
+        elif balance:
+            bet = number(f"Balance {balance} points. Bet > ", balance)
+            balance += play(rng, None, bet=bet, balance=balance)
+            print("Balance:", balance)
+        else:
+            print("No points left. Restart to reset the balance.")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("rounds", type=int, nargs="?", default=1)
-    parser.add_argument("--seed", type=int)
-    args = parser.parse_args()
-    if args.rounds < 1:
-        parser.error("Choose at least one round")
-    rng = Random(args.seed)
-    counts = {-1: 0, 0: 0, 1: 0}
-    for _ in range(args.rounds):
-        counts[play(rng, decision, args.rounds == 1)] += 1
-    print("Wins", counts[1], "| Losses", counts[-1], "| Ties", counts[0])
+    main()
