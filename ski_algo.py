@@ -70,17 +70,38 @@ class SkiResort:
 # Modified Dijkstra's algorithm
 def dijkstra(graph, start, end, user):
 
-    distance = {}
+    #  init every variable
+    distances = {}
     previous = {}
     queue = [(0, start)]  # (distance, node), which the initial distance from the starting point
 
+    # given all variable an init number, instancelization
     for node in graph:
-        distance[node] = float('inf')
+        distances[node] = float('inf')
         previous[node] = None
 
-    distance[start] = 0
+    distances[start] = 0
 
-    for edge in graph[distance]:
+    heapq.heappush(queue, (10,"B"))
+
+    while queue:
+
+        current_time, current_node = heapq.heappop(queue)
+
+        print(current_time, current_node)
+
+        for edge in graph[current_node]:
+
+            neighbor = edge.destination  # find out all the adjacent node that nearby the current node.
+
+            new_time = current_time + edge.time  # the time to travel to the next node
+
+            if new_time < distances[neighbor]:  # if the new route is faster than use the new route
+                distances[neighbor] = new_time
+                previous[neighbor] = current_node
+
+                heapq.heappush(queue, (new_time, neighbor))
+
 
 
 
@@ -90,3 +111,5 @@ resort = SkiResort()
 user = User("Winston", 3)
 
 dijkstra(resort.graph, "A", "H", user)
+
+
