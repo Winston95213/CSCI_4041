@@ -74,7 +74,7 @@ def dijkstra(graph, start, end, user):
 
     # given all variable an init number, instancelization
     for node in graph:
-        distances[node] = float('inf')
+        distances[node] = float('inf')  # state everything as infinite
         previous[node] = None
 
     distances[start] = 0
@@ -103,7 +103,6 @@ def dijkstra(graph, start, end, user):
     if distances[end] == float("inf"):
         return [], float("inf")
 
-        # Reconstruct the shortest path
     path = []
     current = end
 
