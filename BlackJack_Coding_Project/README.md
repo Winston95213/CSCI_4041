@@ -1,6 +1,6 @@
 # BlackJack Coding Project
 CSCI-4041 Coding Project 
-### by Winston Chang 12/15
+### by Winston Chang 12/15 https://github.com/Winston95213/CSCI_4041
 
 ### Intro
 That is one of the most famous and interesting Gamble game in casino. In Minnesota people who are over 

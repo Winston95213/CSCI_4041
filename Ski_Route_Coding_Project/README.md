@@ -1,6 +1,6 @@
 # Ski Resort Route Planner 
 ### CSCI-4041  Coding Project
-by Winston Chang 12/15 
+by Winston Chang 12/15 https://github.com/Winston95213/CSCI_4041
 
 ### Introduction
 As the huge snowboarding lover, developing an ski route planner also is such of my
