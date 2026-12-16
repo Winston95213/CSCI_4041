@@ -9,7 +9,7 @@ from random import Random
 import argparse
 
 import strategy
-from strategy import CARDS, draw, reward, baseline
+from strategy import CARDS, draw, game_result, baseline
 
 # Ace is 1. Ten, Jack, Queen and King each contribute a 10.
 CARDS = tuple(range(1, 11)) + (10, 10, 10)
