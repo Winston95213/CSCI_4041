@@ -8,6 +8,9 @@ Dealer stands on soft 17. All 21s count equally. No splitting or insurance.
 from random import Random
 import argparse
 
+import strategy
+from strategy import CARDS, draw, reward, baseline
+
 # Ace is 1. Ten, Jack, Queen and King each contribute a 10.
 CARDS = tuple(range(1, 11)) + (10, 10, 10)
 
@@ -71,7 +74,7 @@ def optimal(player, upcard, soft):
 
 
 def decision(player, upcard, soft):
-    return "Hit" if player < 17 else "Stand"
+    return strategy.dp_strategy(player, upcard, soft)
 
 
 RANKS = "A 2 3 4 5 6 7 8 9 10 J Q K".split()
