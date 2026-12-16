@@ -57,7 +57,6 @@ def stand_ev(player, upcard):
 def hit_ev(player, upcard, soft):
     state = (player, upcard, soft)
     if state not in hit_memo:
-        # TODO: For each c in CARDS, call draw(player, soft, c).
         # Average optimal(new_total, upcard, new_soft) over all 13 outcomes.
         raise NotImplementedError
         # Replace the raise above with hit_memo[state] = your result.
@@ -67,7 +66,6 @@ def hit_ev(player, upcard, soft):
 def optimal(player, upcard, soft):
     state = (player, upcard, soft)
     if state not in player_memo:
-        # TODO: Return -1 for bust, stand_ev for 21, otherwise the larger EV.
         raise NotImplementedError
         # Replace the raise above with player_memo[state] = your result.
     return player_memo[state]
